@@ -319,7 +319,14 @@
                 const response = await fetch(`${API_BASE}${endpoint}`);
                 const duration = Date.now() - startTime;
                 
+                console.log('Response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
                 const data = await response.json();
+                console.log('Data received:', data);
                 
                 const output = {
                     status: response.status,
@@ -336,7 +343,8 @@
                 loadStats();
                 
             } catch (error) {
-                responseBox.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+                console.error('Fetch error:', error);
+                responseBox.innerHTML = `<div class="error">Error: ${error.message}<br><br>Check browser console (F12) for details</div>`;
             }
         }
         
@@ -360,8 +368,16 @@
         
         async function loadStats() {
             try {
+                console.log('Loading stats...');
                 const response = await fetch(`${API_BASE}/api/admin/stats`);
+                console.log('Stats response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
                 const result = await response.json();
+                console.log('Stats data:', result);
                 
                 if (result.status === 'success') {
                     const stats = result.data;
@@ -369,9 +385,15 @@
                     document.getElementById('apiRemaining').textContent = stats.api.remaining;
                     document.getElementById('cacheRate').textContent = `${stats.cache.hitRate.toFixed(1)}%`;
                     document.getElementById('cachedItems').textContent = stats.cache.keys;
+                } else {
+                    console.error('Stats API returned error:', result);
                 }
             } catch (error) {
                 console.error('Failed to load stats:', error);
+                document.getElementById('apiHits').textContent = 'Error';
+                document.getElementById('apiRemaining').textContent = 'Error';
+                document.getElementById('cacheRate').textContent = 'Error';
+                document.getElementById('cachedItems').textContent = 'Error';
             }
         }
         

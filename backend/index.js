@@ -16,14 +16,11 @@ const PORT = process.env.PORT || 5000;
 // Security middleware
 app.use(helmet());
 
-// Serve static files from public directory
-app.use(express.static(path.join(__dirname, 'public')));
-
 // CORS configuration
 app.use(cors({
   origin: process.env.NODE_ENV === 'production' 
     ? ['https://yourdomain.com'] 
-    : ['http://localhost:5173', 'http://localhost:3000'],
+    : ['http://localhost:5173', 'http://localhost:3000', 'http://localhost:5000'],
   credentials: true
 }));
 
@@ -38,6 +35,14 @@ app.use(requestLogger.apiLogger);
 // API rate limiting
 app.use('/api', trackApiUsage);
 
+// Serve static files from public directory
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Explicit route for test page
+app.get('/test', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'test.html'));
+});
+
 // Routes
 app.get('/', (req, res) => {
   res.json({ 
@@ -47,12 +52,14 @@ app.get('/', (req, res) => {
       health: '/api/health',
       cricket: '/api/cricket',
       admin: '/api/admin',
-      docs: '/api/docs'
+      docs: '/api/docs',
+      test: '/test'
     },
     documentation: {
       cricket: 'https://api.cricapi.com/v1',
       local: '/api/docs'
-    }
+    },
+    testInterface: '/test or /test.html'
   });
 });
 
