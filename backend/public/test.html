@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket API Backend Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card h3 {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .endpoint-section {
+            margin-bottom: 30px;
+        }
+        
+        .endpoint-section h2 {
+            color: #495057;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .endpoint-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .endpoint-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        
+        .endpoint-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.2);
+        }
+        
+        .endpoint-card h3 {
+            color: #667eea;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+        
+        .endpoint-card button {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+        
+        .endpoint-card button:hover {
+            background: #5568d3;
+        }
+        
+        .endpoint-card button:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+        }
+        
+        .response-section {
+            margin-top: 30px;
+        }
+        
+        .response-section h2 {
+            color: #495057;
+            margin-bottom: 15px;
+        }
+        
+        .response-box {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+            padding: 20px;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        
+        .badge-cache {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .badge-live {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏏 Cricket API Backend</h1>
+            <p>Backend Testing Interface</p>
+        </div>
+        
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-card">
+                <h3>API Hits Today</h3>
+                <div class="value" id="apiHits">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Remaining</h3>
+                <div class="value" id="apiRemaining">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Cache Hit Rate</h3>
+                <div class="value" id="cacheRate">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Cached Items</h3>
+                <div class="value" id="cachedItems">-</div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="endpoint-section">
+                <h2>Generic APIs</h2>
+                <div class="endpoint-grid">
+                    <div class="endpoint-card">
+                        <h3>🌍 Countries</h3>
+                        <button onclick="testEndpoint('/api/cricket/countries')">Test Countries</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="endpoint-section">
+                <h2>Series APIs</h2>
+                <div class="endpoint-grid">
+                    <div class="endpoint-card">
+                        <h3>📋 All Series <span class="badge badge-cache">Cached 1h</span></h3>
+                        <button onclick="testEndpoint('/api/cricket/series')">Test Series List</button>
+                    </div>
+                    <div class="endpoint-card">
+                        <h3>🔍 Search Series</h3>
+                        <button onclick="testEndpoint('/api/cricket/series?search=IPL')">Search IPL</button>
+                    </div>
+                    <div class="endpoint-card">
+                        <h3>ℹ️ Series Info</h3>
+                        <button onclick="testEndpoint('/api/cricket/series/47b54677-34de-4378-9019-154e82b9cc1a')">Test Series Info</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="endpoint-section">
+                <h2>Match APIs</h2>
+                <div class="endpoint-grid">
+                    <div class="endpoint-card">
+                        <h3>📊 All Matches <span class="badge badge-cache">Cached 10m</span></h3>
+                        <button onclick="testEndpoint('/api/cricket/matches')">Test All Matches</button>
+                    </div>
+                    <div class="endpoint-card">
+                        <h3>🔴 Current Matches <span class="badge badge-live">Cached 2m</span></h3>
+                        <button onclick="testEndpoint('/api/cricket/current-matches')">Test Live Matches</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="endpoint-section">
+                <h2>Player APIs</h2>
+                <div class="endpoint-grid">
+                    <div class="endpoint-card">
+                        <h3>👥 All Players <span class="badge badge-cache">Cached 1h</span></h3>
+                        <button onclick="testEndpoint('/api/cricket/players')">Test Players List</button>
+                    </div>
+                    <div class="endpoint-card">
+                        <h3>🔍 Search Players</h3>
+                        <button onclick="testEndpoint('/api/cricket/players?search=Kohli')">Search Kohli</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="endpoint-section">
+                <h2>Admin APIs</h2>
+                <div class="endpoint-grid">
+                    <div class="endpoint-card">
+                        <h3>📊 API Stats</h3>
+                        <button onclick="testEndpoint('/api/admin/stats')">View Stats</button>
+                    </div>
+                    <div class="endpoint-card">
+                        <h3>🗑️ Clear Cache</h3>
+                        <button onclick="clearCache()">Clear All Cache</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="response-section">
+                <h2>Response</h2>
+                <div id="responseContainer">
+                    <div class="response-box" id="responseBox">
+                        Click any button above to test an API endpoint...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        
+        async function testEndpoint(endpoint) {
+            const responseBox = document.getElementById('responseBox');
+            responseBox.innerHTML = '<div class="loading">Loading...</div>';
+            
+            try {
+                const startTime = Date.now();
+                const response = await fetch(`${API_BASE}${endpoint}`);
+                const duration = Date.now() - startTime;
+                
+                const data = await response.json();
+                
+                const output = {
+                    status: response.status,
+                    duration: `${duration}ms`,
+                    timestamp: new Date().toISOString(),
+                    endpoint: endpoint,
+                    data: data
+                };
+                
+                responseBox.innerHTML = syntaxHighlight(JSON.stringify(output, null, 2));
+                responseBox.style.background = '#1e1e1e';
+                
+                // Update stats
+                loadStats();
+                
+            } catch (error) {
+                responseBox.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function clearCache() {
+            const responseBox = document.getElementById('responseBox');
+            responseBox.innerHTML = '<div class="loading">Clearing cache...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/cache/clear`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                responseBox.innerHTML = `<div class="success">${data.message}</div>`;
+                loadStats();
+                
+            } catch (error) {
+                responseBox.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/stats`);
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    const stats = result.data;
+                    document.getElementById('apiHits').textContent = stats.api.hits;
+                    document.getElementById('apiRemaining').textContent = stats.api.remaining;
+                    document.getElementById('cacheRate').textContent = `${stats.cache.hitRate.toFixed(1)}%`;
+                    document.getElementById('cachedItems').textContent = stats.cache.keys;
+                }
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+        
+        function syntaxHighlight(json) {
+            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let color = '#d4d4d4';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        color = '#9cdcfe';
+                    } else {
+                        color = '#ce9178';
+                    }
+                } else if (/true|false/.test(match)) {
+                    color = '#569cd6';
+                } else if (/null/.test(match)) {
+                    color = '#569cd6';
+                } else {
+                    color = '#b5cea8';
+                }
+                return '<span style="color:' + color + '">' + match + '</span>';
+            });
+        }
+        
+        // Load stats on page load
+        loadStats();
+    </script>
+</body>
+</html>
