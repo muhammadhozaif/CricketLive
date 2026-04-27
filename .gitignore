@@ -1,7 +1,8 @@
 # Dependencies
 node_modules/
 */node_modules/
-
+.qoder/
+*/.qoder/
 # Environment files
 .env
 .env.local
