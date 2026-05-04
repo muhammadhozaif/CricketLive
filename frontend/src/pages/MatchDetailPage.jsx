@@ -4,8 +4,11 @@ import { getMatchInfo } from "../services/api";
 import {
   getMatchTypeColor,
   getMatchTypeSurface,
+  normalizeMatchType,
   isTbcMatch,
 } from "../utils/matchUtils";
+
+const TYPE_LABELS = { t20: "T20", odi: "ODI", test: "Test" };
 import Skeleton from "../components/Skeleton";
 import ErrorState from "../components/ErrorState";
 import StatusBadge from "../components/StatusBadge";
@@ -88,11 +91,16 @@ export default function MatchDetailPage() {
   }
 
   const accentColor = match
-    ? getMatchTypeColor(match.matchType)
+    ? getMatchTypeColor(match.matchType, match.name)
     : "var(--color-border)";
   const typeSurface = match
-    ? getMatchTypeSurface(match.matchType)
+    ? getMatchTypeSurface(match.matchType, match.name)
     : "var(--color-surface-subtle)";
+  const typeLabel = match
+    ? TYPE_LABELS[normalizeMatchType(match.matchType, match.name)] ||
+      match.matchType ||
+      "Match"
+    : "Match";
   const hasResult = match?.status && match.status.toLowerCase().includes("won");
 
   if (showSkeleton || (isLoading && !match)) return <DetailSkeleton />;
@@ -161,7 +169,7 @@ export default function MatchDetailPage() {
               className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full"
               style={{ backgroundColor: typeSurface, color: accentColor }}
             >
-              {match.matchType}
+              {typeLabel}
             </span>
             <StatusBadge status={match.status} />
           </div>

@@ -1,6 +1,13 @@
 import { Link } from "react-router-dom";
 import StatusBadge from "./StatusBadge";
-import { getMatchTypeColor, getMatchTypeSurface } from "../utils/matchUtils";
+import {
+  getMatchTypeColor,
+  getMatchTypeSurface,
+  normalizeMatchType,
+} from "../utils/matchUtils";
+
+// Label map for normalized match types
+const TYPE_LABELS = { t20: "T20", odi: "ODI", test: "Test" };
 
 /**
  * Normalizes team names from the API.
@@ -33,8 +40,10 @@ function isTbcVenue(venue) {
 export default function MatchCard({ match }) {
   if (!match) return null;
 
-  const accentColor = getMatchTypeColor(match.matchType);
-  const typeSurface = getMatchTypeSurface(match.matchType);
+  const accentColor = getMatchTypeColor(match.matchType, match.name);
+  const typeSurface = getMatchTypeSurface(match.matchType, match.name);
+  const normalizedType = normalizeMatchType(match.matchType, match.name);
+  const typeLabel = TYPE_LABELS[normalizedType] || match.matchType || "Match";
   const hasResult = match.status && match.status.toLowerCase().includes("won");
   const hasScores = match.score && match.score.length > 0;
   const showVenue = match.venue && !isTbcVenue(match.venue);
@@ -69,7 +78,7 @@ export default function MatchCard({ match }) {
                 className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded"
                 style={{ backgroundColor: typeSurface, color: accentColor }}
               >
-                {match.matchType || "Match"}
+                {typeLabel}
               </span>
               {match.date && (
                 <span

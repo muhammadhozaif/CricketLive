@@ -81,7 +81,24 @@ export default function SeriesDetailPage() {
   const matches = removeTbcMatches(infoData?.data?.matchList || []);
   const squads = squadData?.data || [];
 
-  if (error || (!infoLoading && !series)) {
+  // Show skeleton while loading OR while data hasn't arrived yet
+  if (infoLoading || showSkeleton || (!series && !error)) {
+    return (
+      <div className="space-y-6">
+        <Link
+          to="/series"
+          className="inline-flex items-center gap-1 text-sm transition-colors duration-150 ease-in-out focus:outline-none focus:ring-2 rounded px-1 min-h-[44px]"
+          style={{ color: "var(--color-text-secondary)" }}
+        >
+          ← Back to Series
+        </Link>
+        <HeaderSkeleton />
+        <MatchGridSkeleton />
+      </div>
+    );
+  }
+
+  if (error || !series) {
     return (
       <div className="space-y-4">
         <Link
@@ -113,80 +130,65 @@ export default function SeriesDetailPage() {
       </Link>
 
       {/* Series Header */}
-      {showSkeleton ? (
-        <HeaderSkeleton />
-      ) : (
-        <div
-          className="rounded-xl p-6"
-          style={{
-            backgroundColor: "var(--color-surface)",
-            border: "1px solid var(--color-border)",
-            boxShadow: "var(--shadow-low)",
-          }}
+      <div
+        className="rounded-xl p-6"
+        style={{
+          backgroundColor: "var(--color-surface)",
+          border: "1px solid var(--color-border)",
+          boxShadow: "var(--shadow-low)",
+        }}
+      >
+        <h1
+          className="text-xl font-bold mb-3"
+          style={{ color: "var(--color-text-primary)" }}
+          tabIndex={-1}
         >
-          <h1
-            className="text-xl font-bold mb-3"
-            style={{ color: "var(--color-text-primary)" }}
-            tabIndex={-1}
-          >
-            {series.name || "Series Details"}
-          </h1>
-          <div className="flex flex-wrap gap-2 mb-3">
-            {series.t20 > 0 && (
-              <span
-                className="px-3 py-1 rounded-full text-xs font-semibold"
-                style={{
-                  backgroundColor: "var(--color-t20-surface)",
-                  color: "var(--color-t20)",
-                }}
-              >
-                {series.t20} T20
-              </span>
-            )}
-            {series.odi > 0 && (
-              <span
-                className="px-3 py-1 rounded-full text-xs font-semibold"
-                style={{
-                  backgroundColor: "var(--color-odi-surface)",
-                  color: "var(--color-odi)",
-                }}
-              >
-                {series.odi} ODI
-              </span>
-            )}
-            {series.test > 0 && (
-              <span
-                className="px-3 py-1 rounded-full text-xs font-semibold"
-                style={{
-                  backgroundColor: "var(--color-test-surface)",
-                  color: "var(--color-test)",
-                }}
-              >
-                {series.test} Test
-              </span>
-            )}
-          </div>
-          {(series.startDate || series.endDate) && (
-            <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
-              {series.startDate} — {series.endDate}
-            </p>
+          {series.name || "Series Details"}
+        </h1>
+        <div className="flex flex-wrap gap-2 mb-3">
+          {series.t20 > 0 && (
+            <span
+              className="px-3 py-1 rounded-full text-xs font-semibold"
+              style={{
+                backgroundColor: "var(--color-t20-surface)",
+                color: "var(--color-t20)",
+              }}
+            >
+              {series.t20} T20
+            </span>
+          )}
+          {series.odi > 0 && (
+            <span
+              className="px-3 py-1 rounded-full text-xs font-semibold"
+              style={{
+                backgroundColor: "var(--color-odi-surface)",
+                color: "var(--color-odi)",
+              }}
+            >
+              {series.odi} ODI
+            </span>
+          )}
+          {series.test > 0 && (
+            <span
+              className="px-3 py-1 rounded-full text-xs font-semibold"
+              style={{
+                backgroundColor: "var(--color-test-surface)",
+                color: "var(--color-test)",
+              }}
+            >
+              {series.test} Test
+            </span>
           )}
         </div>
-      )}
+        {(series.startDate || series.endDate) && (
+          <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
+            {series.startDate} — {series.endDate}
+          </p>
+        )}
+      </div>
 
       {/* Matches */}
-      {showSkeleton ? (
-        <section aria-labelledby="matches-heading">
-          <h2
-            id="matches-heading"
-            className="text-lg font-bold mb-4"
-            style={{ color: "var(--color-text-primary)" }}
-          >
-            Matches
-          </h2>
-          <MatchGridSkeleton />
-        </section>
-      ) : matches.length > 0 ? (
+      {matches.length > 0 ? (
         <section aria-labelledby="matches-heading">
           <h2
             id="matches-heading"

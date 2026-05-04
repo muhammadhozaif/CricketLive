@@ -1,10 +1,9 @@
-const API_BASE = "http://localhost:5000/api/cricket";
+// In development, points to the local backend.
+// In production, set VITE_API_URL to your deployed backend URL (e.g. https://your-backend.vercel.app)
+const API_BASE = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/cricket`;
 
 async function fetchAPI(endpoint, params = {}) {
-  const url = new URL(`${API_BASE}${endpoint}`, window.location.origin);
-  url.hostname = "localhost";
-  url.port = "5000";
-  url.pathname = `/api/cricket${endpoint}`;
+  const url = new URL(`${API_BASE}${endpoint}`);
 
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null) {
@@ -67,7 +66,8 @@ export function searchPlayers(search, offset = 0) {
 
 // Admin
 export async function getAdminStats() {
-  const response = await fetch("http://localhost:5000/api/admin/stats");
+  const adminBase = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  const response = await fetch(`${adminBase}/api/admin/stats`);
   if (!response.ok) throw new Error("Failed to fetch stats");
   return response.json();
 }

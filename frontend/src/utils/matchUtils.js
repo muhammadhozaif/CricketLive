@@ -1,28 +1,40 @@
 /**
- * Normalizes a raw matchType string from the API into one of the
- * canonical keys: 't20', 'odi', 'test', or the lowercased original.
+ * Normalizes a match type to one of: 't20', 'odi', 'test', or ''.
  *
- * cricapi.com can return values like "T20", "T20I", "ODI", "Test",
- * "testMatch", "oneday", "One Day International", etc.
- * This maps them all to a consistent key.
+ * cricapi.com only populates matchType on T20 matches.
+ * ODI and Test matches come through with matchType as null/undefined,
+ * so we fall back to inferring the type from the match name.
  *
- * @param {string} matchType
+ * @param {string} matchType - raw matchType field from API
+ * @param {string} [matchName] - match name to infer type from when matchType is missing
  * @returns {string} normalized key
  */
-export function normalizeMatchType(matchType) {
-  if (!matchType) return "";
-  const lower = matchType.toLowerCase().replace(/[\s_-]/g, "");
-  if (lower.includes("t20")) return "t20";
+export function normalizeMatchType(matchType, matchName = "") {
+  const source = (matchType || "").toLowerCase().replace(/[\s_-]/g, "");
+  const name = (matchName || "").toLowerCase();
+
+  // Try matchType field first
+  if (source.includes("t20")) return "t20";
   if (
-    lower === "odi" ||
-    lower === "oneday" ||
-    lower.includes("oneday") ||
-    lower.includes("onedayinternational")
+    source === "odi" ||
+    source.includes("oneday") ||
+    source.includes("onedayinternational")
   )
     return "odi";
-  if (lower === "test" || lower === "testmatch" || lower.startsWith("test"))
+  if (source === "test" || source === "testmatch" || source.startsWith("test"))
     return "test";
-  return lower;
+
+  // Fall back to inferring from match name
+  if (
+    name.includes(" odi") ||
+    name.includes("one day") ||
+    name.includes("oneday")
+  )
+    return "odi";
+  if (name.includes(" test") || name.includes("test match")) return "test";
+  if (name.includes("t20") || name.includes("twenty20")) return "t20";
+
+  return source || "";
 }
 
 /**
@@ -48,25 +60,30 @@ export function removeTbcMatches(matches) {
   return matches.filter((m) => !isTbcMatch(m));
 }
 
+/**
+ * Filters an array of match objects by normalized matchType.
+ * Uses both matchType field and match name for inference.
+ *
+ * @param {Array} matches
+ * @param {string} filterKey - one of 't20', 'odi', 'test'
+ * @returns {Array}
+ */
 export function filterMatches(matches, filterKey) {
   if (!Array.isArray(matches)) return [];
   return matches.filter(
-    (m) =>
-      m &&
-      typeof m.matchType === "string" &&
-      normalizeMatchType(m.matchType) === filterKey,
+    (m) => m && normalizeMatchType(m.matchType, m.name) === filterKey,
   );
 }
 
 /**
  * Returns the CSS custom property reference for a MatchType border accent color.
  *
- * @param {string} matchType - e.g. 'T20', 'ODI', 'Test'
- * @returns {string} CSS custom property reference
+ * @param {string} matchType
+ * @param {string} [matchName]
+ * @returns {string}
  */
-export function getMatchTypeColor(matchType) {
-  if (!matchType) return "var(--color-border)";
-  const normalized = normalizeMatchType(matchType);
+export function getMatchTypeColor(matchType, matchName = "") {
+  const normalized = normalizeMatchType(matchType, matchName);
   if (normalized === "t20") return "var(--color-t20)";
   if (normalized === "odi") return "var(--color-odi)";
   if (normalized === "test") return "var(--color-test)";
@@ -77,11 +94,11 @@ export function getMatchTypeColor(matchType) {
  * Returns the CSS custom property reference for a MatchType surface (background) color.
  *
  * @param {string} matchType
+ * @param {string} [matchName]
  * @returns {string}
  */
-export function getMatchTypeSurface(matchType) {
-  if (!matchType) return "var(--color-surface-subtle)";
-  const normalized = normalizeMatchType(matchType);
+export function getMatchTypeSurface(matchType, matchName = "") {
+  const normalized = normalizeMatchType(matchType, matchName);
   if (normalized === "t20") return "var(--color-t20-surface)";
   if (normalized === "odi") return "var(--color-odi-surface)";
   if (normalized === "test") return "var(--color-test-surface)";
