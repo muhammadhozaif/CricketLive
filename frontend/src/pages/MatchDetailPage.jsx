@@ -1,49 +1,166 @@
-import { useParams, Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { getMatchInfo } from '../services/api';
-import Loader from '../components/Loader';
-import StatusBadge from '../components/StatusBadge';
+import { useParams, Link, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { getMatchInfo } from "../services/api";
+import {
+  getMatchTypeColor,
+  getMatchTypeSurface,
+  isTbcMatch,
+} from "../utils/matchUtils";
+import Skeleton from "../components/Skeleton";
+import ErrorState from "../components/ErrorState";
+import StatusBadge from "../components/StatusBadge";
+import { useDelayedLoading } from "../hooks/useDelayedLoading";
+
+function DetailSkeleton() {
+  return (
+    <div
+      className="space-y-6"
+      aria-busy="true"
+      aria-label="Loading match details"
+    >
+      {/* Header skeleton */}
+      <div
+        className="rounded-xl p-6"
+        style={{
+          backgroundColor: "var(--color-surface)",
+          border: "1px solid var(--color-border)",
+        }}
+      >
+        <div className="flex justify-between items-start mb-4">
+          <div className="space-y-2 flex-1">
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+          </div>
+          <Skeleton className="h-6 w-20 rounded-full ml-4" />
+        </div>
+        <Skeleton className="h-4 w-2/5" />
+      </div>
+      {/* Scorecard skeleton */}
+      <div
+        className="rounded-xl overflow-hidden"
+        style={{
+          backgroundColor: "var(--color-surface)",
+          border: "1px solid var(--color-border)",
+        }}
+      >
+        <div
+          className="px-6 py-3"
+          style={{
+            backgroundColor: "var(--color-surface-subtle)",
+            borderBottom: "1px solid var(--color-border)",
+          }}
+        >
+          <Skeleton className="h-4 w-24" />
+        </div>
+        {[1, 2].map((i) => (
+          <div
+            key={i}
+            className="px-6 py-4 flex justify-between items-center"
+            style={{ borderBottom: "1px solid var(--color-border-subtle)" }}
+          >
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="h-8 w-24" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function MatchDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['match', id],
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: ["match", id],
     queryFn: () => getMatchInfo(id),
     staleTime: 5 * 60 * 1000,
     enabled: !!id,
   });
 
+  const showSkeleton = useDelayedLoading(isLoading);
   const match = data?.data;
 
-  if (isLoading) return <Loader text="Loading match details..." />;
+  // Redirect TBC matches back to the matches list — nothing useful to show
+  if (match && isTbcMatch(match)) {
+    navigate("/matches", { replace: true });
+    return null;
+  }
+
+  const accentColor = match
+    ? getMatchTypeColor(match.matchType)
+    : "var(--color-border)";
+  const typeSurface = match
+    ? getMatchTypeSurface(match.matchType)
+    : "var(--color-surface-subtle)";
+  const hasResult = match?.status && match.status.toLowerCase().includes("won");
+
+  if (showSkeleton || (isLoading && !match)) return <DetailSkeleton />;
 
   if (error || !match) {
     return (
-      <div className="text-center py-12">
-        <p className="text-red-500 mb-4">Failed to load match details.</p>
-        <Link to="/matches" className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+      <div className="space-y-4">
+        <Link
+          to="/matches"
+          className="inline-flex items-center gap-1 text-sm transition-colors duration-150 ease-in-out focus:outline-none focus:ring-2 rounded px-1 min-h-[44px]"
+          style={{ color: "var(--color-text-secondary)" }}
+        >
           ← Back to Matches
         </Link>
+        <ErrorState
+          heading="Couldn't load match details"
+          description="We had trouble fetching this match. Please try again."
+          onRetry={refetch}
+          backLabel="Back to Matches"
+          backTo="/matches"
+        />
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <Link to="/matches" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded px-1">
+      <Link
+        to="/matches"
+        className="inline-flex items-center gap-1 text-sm transition-colors duration-150 ease-in-out focus:outline-none focus:ring-2 rounded px-1 min-h-[44px]"
+        style={{ color: "var(--color-text-secondary)" }}
+      >
         ← Back to Matches
       </Link>
 
       {/* Match Header */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-          <div>
-            <h1 className="text-xl font-bold text-gray-900">{match.name}</h1>
-            <p className="text-sm text-gray-500 mt-1">{match.venue}</p>
+      <div
+        className="rounded-xl p-6 overflow-hidden"
+        style={{
+          backgroundColor: "var(--color-surface)",
+          border: "1px solid var(--color-border)",
+          boxShadow: "var(--shadow-low)",
+          borderTop: `4px solid ${accentColor}`,
+        }}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
+          <div className="flex-1">
+            <h1
+              className="text-xl font-bold mb-1"
+              style={{ color: "var(--color-text-primary)" }}
+              tabIndex={-1}
+            >
+              {match.name}
+            </h1>
+            {match.venue && (
+              <p
+                className="text-sm"
+                style={{ color: "var(--color-text-secondary)" }}
+              >
+                📍 {match.venue}
+              </p>
+            )}
           </div>
-          <div className="flex items-center gap-3">
-            <span className="px-2.5 py-1 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full uppercase">
+          <div className="flex items-center gap-2 shrink-0">
+            <span
+              className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full"
+              style={{ backgroundColor: typeSurface, color: accentColor }}
+            >
               {match.matchType}
             </span>
             <StatusBadge status={match.status} />
@@ -51,58 +168,142 @@ export default function MatchDetailPage() {
         </div>
 
         {match.date && (
-          <p className="text-sm text-gray-500">
-            {new Date(match.dateTimeGMT || match.date).toLocaleString('en-US', {
-              weekday: 'long',
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
+          <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
+            {new Date(match.dateTimeGMT || match.date).toLocaleString("en-US", {
+              weekday: "long",
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
             })}
           </p>
         )}
 
-        {match.status && match.status.toLowerCase().includes('won') && (
-          <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-            <p className="text-sm font-medium text-green-700">{match.status}</p>
+        {/* Result banner */}
+        {hasResult && (
+          <div
+            className="mt-4 p-3 rounded-lg"
+            style={{
+              backgroundColor: "var(--color-success-surface)",
+              border: "1px solid var(--color-success)",
+            }}
+          >
+            <p
+              className="text-sm font-semibold"
+              style={{ color: "var(--color-success)" }}
+            >
+              🏆 {match.status}
+            </p>
           </div>
         )}
       </div>
 
       {/* Scorecard */}
       {match.score && match.score.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="px-6 py-3 bg-gray-50 border-b border-gray-200">
-            <h2 className="font-semibold text-gray-900 text-sm">Scorecard</h2>
+        <div
+          className="rounded-xl overflow-hidden"
+          style={{
+            backgroundColor: "var(--color-surface)",
+            border: "1px solid var(--color-border)",
+            boxShadow: "var(--shadow-low)",
+          }}
+        >
+          <div
+            className="px-6 py-3"
+            style={{
+              backgroundColor: "var(--color-surface-subtle)",
+              borderBottom: "1px solid var(--color-border)",
+            }}
+          >
+            <h2
+              className="font-semibold text-sm"
+              style={{ color: "var(--color-text-primary)" }}
+            >
+              Scorecard
+            </h2>
           </div>
-          <div className="divide-y divide-gray-100">
-            {match.score.map((inning, i) => (
-              <div key={i} className="px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div>
-                  <p className="font-semibold text-gray-900 text-sm">{inning.inning}</p>
+          <div>
+            {match.score.map((inning, i) => {
+              const isWinner =
+                hasResult &&
+                match.status.includes(inning.inning?.split(" Inning")[0]);
+              return (
+                <div
+                  key={i}
+                  className="px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                  style={{
+                    borderBottom:
+                      i < match.score.length - 1
+                        ? "1px solid var(--color-border-subtle)"
+                        : "none",
+                    backgroundColor: isWinner
+                      ? "var(--color-success-surface)"
+                      : "transparent",
+                  }}
+                >
+                  <p
+                    className="font-semibold text-sm"
+                    style={{ color: "var(--color-text-primary)" }}
+                  >
+                    {inning.inning}
+                    {isWinner && (
+                      <span
+                        className="ml-2 text-xs"
+                        style={{ color: "var(--color-success)" }}
+                      >
+                        ★ Winner
+                      </span>
+                    )}
+                  </p>
+                  <div className="flex items-center gap-3">
+                    <span
+                      className="text-2xl font-bold font-mono"
+                      style={{ color: "var(--color-text-primary)" }}
+                    >
+                      {inning.r}/{inning.w}
+                    </span>
+                    <span
+                      className="text-sm font-mono"
+                      style={{ color: "var(--color-text-muted)" }}
+                    >
+                      ({inning.o} ov)
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <span className="text-2xl font-bold text-gray-900 font-mono">
-                    {inning.r}/{inning.w}
-                  </span>
-                  <span className="text-sm text-gray-500 font-mono">
-                    ({inning.o} ov)
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
 
       {/* Teams */}
       {match.teams && match.teams.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h2 className="font-semibold text-gray-900 text-sm mb-3">Teams</h2>
+        <div
+          className="rounded-xl p-6"
+          style={{
+            backgroundColor: "var(--color-surface)",
+            border: "1px solid var(--color-border)",
+            boxShadow: "var(--shadow-low)",
+          }}
+        >
+          <h2
+            className="font-semibold text-sm mb-3"
+            style={{ color: "var(--color-text-primary)" }}
+          >
+            Teams
+          </h2>
           <div className="flex flex-wrap gap-3">
-            {match.teams.map(team => (
-              <span key={team} className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium text-gray-700">
+            {match.teams.map((team) => (
+              <span
+                key={team}
+                className="px-4 py-2 rounded-lg text-sm font-medium"
+                style={{
+                  backgroundColor: "var(--color-surface-subtle)",
+                  border: "1px solid var(--color-border)",
+                  color: "var(--color-text-primary)",
+                }}
+              >
                 {team}
               </span>
             ))}
@@ -110,11 +311,20 @@ export default function MatchDetailPage() {
         </div>
       )}
 
-      {/* Fantasy Enabled */}
+      {/* Fantasy */}
       {match.fantasyEnabled && (
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-          <p className="text-sm text-blue-700 font-medium">
-            Fantasy scorecard is available for this match!
+        <div
+          className="rounded-xl p-4"
+          style={{
+            backgroundColor: "var(--color-primary-50)",
+            border: "1px solid var(--color-primary-200)",
+          }}
+        >
+          <p
+            className="text-sm font-medium"
+            style={{ color: "var(--color-primary-700)" }}
+          >
+            ✨ Fantasy scorecard is available for this match!
           </p>
         </div>
       )}

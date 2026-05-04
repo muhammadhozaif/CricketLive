@@ -1,23 +1,226 @@
 @import "tailwindcss";
 
-/* Custom base styles */
+/* ============================================================
+   DESIGN TOKEN SYSTEM — CSS Custom Properties
+   ============================================================ */
+
+:root {
+  /* --- Primary palette (indigo/blue) --- */
+  --color-primary-50: #eef2ff;
+  --color-primary-100: #e0e7ff;
+  --color-primary-200: #c7d2fe;
+  --color-primary-500: #6366f1;
+  --color-primary-600: #4f46e5;
+  --color-primary-700: #4338ca;
+  --color-primary-900: #312e81;
+
+  /* --- Semantic surface colors --- */
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8fafc;
+  --color-border: #e2e8f0;
+  --color-border-subtle: #f1f5f9;
+
+  /* --- Semantic text colors --- */
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #94a3b8;
+
+  /* --- Accent --- */
+  --color-accent: var(--color-primary-600);
+  --color-accent-hover: var(--color-primary-700);
+
+  /* --- Status / semantic colors --- */
+  --color-success: #16a34a;
+  --color-success-surface: #f0fdf4;
+  --color-error: #dc2626;
+  --color-error-surface: #fef2f2;
+  --color-warning: #d97706;
+  --color-warning-surface: #fffbeb;
+
+  /* --- MatchType tokens --- */
+  --color-t20: #7c3aed; /* violet-700 */
+  --color-t20-surface: #ede9fe; /* violet-100 */
+  --color-odi: #1d4ed8; /* blue-700 */
+  --color-odi-surface: #dbeafe; /* blue-100 */
+  --color-test: #b91c1c; /* red-700 */
+  --color-test-surface: #fee2e2; /* red-100 */
+
+  /* --- Avatar color pairs (light mode) --- */
+  --color-avatar-1-bg: #e0e7ff;
+  --color-avatar-1-text: #3730a3; /* indigo */
+  --color-avatar-2-bg: #d1fae5;
+  --color-avatar-2-text: #065f46; /* emerald */
+  --color-avatar-3-bg: #fef3c7;
+  --color-avatar-3-text: #92400e; /* amber */
+  --color-avatar-4-bg: #ffe4e6;
+  --color-avatar-4-text: #9f1239; /* rose */
+  --color-avatar-5-bg: #e0f2fe;
+  --color-avatar-5-text: #0c4a6e; /* sky */
+  --color-avatar-6-bg: #ede9fe;
+  --color-avatar-6-text: #4c1d95; /* violet */
+
+  /* --- Elevation shadows --- */
+  --shadow-low: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-medium:
+    0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+
+  /* --- Border radius --- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  /* --- Typography scale --- */
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-base: 1rem; /* 16px */
+  --text-lg: 1.125rem; /* 18px */
+  --text-xl: 1.25rem; /* 20px */
+  --text-2xl: 1.5rem; /* 24px */
+}
+
+/* ============================================================
+   DARK MODE OVERRIDES
+   ============================================================ */
+
+.dark {
+  --color-surface: #0f172a;
+  --color-surface-subtle: #1e293b;
+  --color-border: #334155;
+  --color-border-subtle: #1e293b;
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #64748b;
+  --color-success: #4ade80;
+  --color-success-surface: #052e16;
+  --color-error: #f87171;
+  --color-error-surface: #450a0a;
+  --color-warning: #fbbf24;
+  --color-warning-surface: #1c1400;
+
+  /* MatchType tokens — vivid enough to remain unchanged in dark mode */
+
+  /* --- Avatar color pairs (dark mode) --- */
+  --color-avatar-1-bg: #312e81;
+  --color-avatar-1-text: #c7d2fe; /* indigo */
+  --color-avatar-2-bg: #064e3b;
+  --color-avatar-2-text: #a7f3d0; /* emerald */
+  --color-avatar-3-bg: #78350f;
+  --color-avatar-3-text: #fde68a; /* amber */
+  --color-avatar-4-bg: #881337;
+  --color-avatar-4-text: #fecdd3; /* rose */
+  --color-avatar-5-bg: #0c4a6e;
+  --color-avatar-5-text: #bae6fd; /* sky */
+  --color-avatar-6-bg: #4c1d95;
+  --color-avatar-6-text: #ddd6fe; /* violet */
+}
+
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+
 @layer base {
   body {
-    @apply bg-gray-50 text-gray-900 antialiased;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--color-surface-subtle);
+    color: var(--color-text-primary);
+    @apply antialiased;
+    font-family:
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-bold;
   }
 }
 
-/* Utility classes */
+/* ============================================================
+   ANIMATIONS & KEYFRAMES
+   ============================================================ */
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(0.75);
+  }
+}
+
+/* ============================================================
+   UTILITY CLASSES
+   ============================================================ */
+
 @layer utilities {
+  /* Skeleton shimmer */
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--color-border-subtle) 25%,
+      var(--color-border) 50%,
+      var(--color-border-subtle) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite linear;
+  }
+
+  /* Live badge pulsing dot */
+  .animate-pulse-dot {
+    animation: pulse-dot 1.5s ease-in-out infinite;
+  }
+
+  /* Text truncation */
   .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  /* Sticky table column shadow affordance */
+  .sticky-col-shadow {
+    box-shadow: 2px 0 4px -1px rgb(0 0 0 / 0.1);
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION — disable all non-essential animations
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background: var(--color-border-subtle);
+  }
+
+  .animate-pulse-dot {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -3,6 +3,8 @@ node_modules/
 */node_modules/
 .qoder/
 */.qoder/
+*/.kiro/
+.kiro/
 # Environment files
 .env
 .env.local
